@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.trends})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('trends')}"></header>
+<main class="page">
+    <div class="container">
+        <div class="page-head">
+            <h1 th:text="#{trends.title}">Price history and demand</h1>
+            <p th:text="#{trends.sub}">Last 14 days.</p>
+        </div>
+
+        <form class="d-flex gap-2 align-items-end mb-3 flex-wrap" method="get" th:action="@{/seller/trends}">
+            <div>
+                <label class="form-label" for="cropId" th:text="#{common.crop}">Crop</label>
+                <select class="form-select" id="cropId" name="cropId">
+                    <option th:each="c : ${crops}" th:value="${c.id}" th:text="${c.localized(#locale.language)}"
+                            th:selected="${selected != null and selected.id == c.id}"></option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit" th:text="#{common.search}">Search</button>
+        </form>
+
+        <th:block th:if="${selected != null}">
+            <div class="panel">
+                <div class="chart-box">
+                    <canvas id="trendChart" th:data-url="@{/seller/trends/data(cropId=${selected.id})}"
+                            role="img" th:aria-label="${selected.name}"></canvas>
+                </div>
+                <p class="muted mt-2 mb-0" id="trendOffline" hidden th:text="#{nav.offline}">Offline</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><h2 th:text="#{trends.demand}">Demand today</h2></div>
+                <div class="table-wrap">
+                    <table class="cb-table">
+                        <thead><tr>
+                            <th th:text="#{common.market}">Market</th>
+                            <th class="num" th:text="#{common.price}">Price</th>
+                            <th th:text="#{common.demand}">Demand</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${latestPrices}">
+                            <td th:text="${p.market.name}">Market</td>
+                            <td class="num" th:text="${@fmt.inr(p.pricePerQuintal)}">0</td>
+                            <td><span class="badge-demand" th:classappend="'d-' + ${p.demandLevel.name()}" th:text="#{${'demand.' + p.demandLevel.name()}}">High</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/trends.js}"></script>
+</body>
+</html>

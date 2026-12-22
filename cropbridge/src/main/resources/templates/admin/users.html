@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin-users')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head"><h1>Sellers and buyers</h1><p>Registered accounts. Disable an account to block sign-in without deleting its history.</p></div>
+        <div class="panel">
+            <p class="muted mb-0" th:if="${#lists.isEmpty(users)}">Nobody has registered yet.</p>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(users)}">
+                <table class="cb-table">
+                    <thead><tr><th>Name</th><th>Type</th><th>Business / market</th><th>Email</th><th>Mobile</th><th>District</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="u : ${users}">
+                        <td th:text="${u.fullName}">Name</td>
+                        <td><span class="pill" th:classappend="${u.role.name() == 'BUYER'} ? 'pill-PRICE' : 'pill-INFO'" th:text="${u.role.name() == 'BUYER'} ? 'Buyer' : 'Seller'">Seller</span></td>
+                        <td><span th:text="${u.businessName}"></span><span class="muted" th:if="${u.market != null}" th:text="' - ' + ${u.market.name}"></span></td>
+                        <td th:text="${u.email}">email</td>
+                        <td th:text="${u.phone}">phone</td>
+                        <td th:text="${u.district}">district</td>
+                        <td th:text="${#temporals.format(u.createdAt, 'dd MMM yyyy')}">date</td>
+                        <td><span class="pill" th:classappend="${u.enabled} ? 'pill-INFO' : 'pill-ALERT'" th:text="${u.enabled} ? 'Active' : 'Disabled'">Active</span></td>
+                        <td class="text-end">
+                            <form method="post" th:action="@{/admin/users/{id}/toggle(id=${u.id})}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="${u.enabled} ? 'Disable' : 'Enable'">Disable</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

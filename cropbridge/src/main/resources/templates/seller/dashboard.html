@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.dashboard})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('dashboard')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <h1 th:text="#{dash.welcome(${currentUser.fullName})}">Welcome</h1>
+            <p th:text="#{dash.sub}">Check prices and plan your next sale.</p>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="num" th:text="${@fmt.inr(totalProfit)}">0</div><div class="lbl" th:text="#{dash.profit}">Net profit planned</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="num"><span th:text="${completedCount}">0</span><span class="h6 muted ms-2" th:if="${pendingCount > 0}" th:text="'+ ' + ${pendingCount} + ' ' + #{dash.waiting}">+1 waiting</span></div><div class="lbl" th:text="#{dash.sales}">Completed sales</div></div></div>
+            <div class="col-lg-6" th:if="${weather != null}">
+                <div class="stat">
+                    <div class="num"><span th:text="${#numbers.formatDecimal(weather.temperature, 1, 0)}">30</span>&deg;C
+                        <span class="h6 muted ms-2" th:text="#{${weather.descriptionKey}}">Clear sky</span></div>
+                    <div class="lbl"><span th:text="#{dash.weather}">Weather today</span>:
+                        <span th:text="#{weather.rainChance}">Chance of rain</span> <span th:text="${weather.rainChance} + '%'">10%</span>
+                        <span th:if="${weather.rainLikely}"> - <strong th:text="#{weather.rainAdvice}">Cover the produce.</strong></span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <form class="panel" method="get" th:action="@{/seller/compare}">
+                    <div class="panel-title"><h2 th:text="#{dash.quick}">Quick profit check</h2></div>
+                    <div class="mb-3">
+                        <label class="form-label" for="cropId" th:text="#{common.crop}">Crop</label>
+                        <select class="form-select" id="cropId" name="cropId" required>
+                            <option th:each="c : ${crops}" th:value="${c.id}" th:text="${c.localized(#locale.language)}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="quantity" th:text="#{common.quantity}">Quantity</label>
+                        <input class="form-control" type="number" id="quantity" name="quantity" min="0.5" max="5000" step="0.5" required>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit" th:text="#{compare.submit}">Compare markets</button>
+                </form>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="panel">
+                    <div class="panel-title"><h2 th:text="#{dash.recent}">Recent sales</h2>
+                        <a th:href="@{/seller/sales}" th:text="#{dash.viewAll}">View all</a></div>
+                    <p class="muted mb-0" th:if="${#lists.isEmpty(recentSales)}" th:text="#{dash.noSales}">No saved sales yet.</p>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(recentSales)}">
+                        <table class="cb-table">
+                            <thead><tr><th th:text="#{common.crop}">Crop</th><th th:text="#{sale.buyer}">Buyer</th><th th:text="#{common.status}">Status</th><th class="num" th:text="#{result.keep}">You keep</th></tr></thead>
+                            <tbody>
+                            <tr th:each="r : ${recentSales}">
+                                <td th:text="${r.crop.localized(#locale.language)}">Cotton</td>
+                                <td th:text="${r.buyer.displayName}">Buyer</td>
+                                <td><span class="pill" th:classappend="'pill-' + ${r.status.name()}" th:text="#{${'status.' + r.status.name()}}">Status</span></td>
+                                <td class="num" th:text="${@fmt.inr(r.netProfit)}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-title"><h2 th:text="#{dash.alerts}">Latest alerts</h2>
+                        <a th:href="@{/seller/notifications}" th:text="#{dash.viewAll}">View all</a></div>
+                    <p class="muted mb-0" th:if="${#lists.isEmpty(notifications)}" th:text="#{notifications.empty}">No alerts.</p>
+                    <div class="alert-item" th:each="n : ${notifications}">
+                        <span class="pill" th:classappend="'pill-' + ${n.type}" th:text="${n.type}">INFO</span><strong th:text="${n.title}">Title</strong>
+                        <div th:text="${n.message}">Message</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

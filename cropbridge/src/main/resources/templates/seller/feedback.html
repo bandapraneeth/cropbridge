@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.feedback})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('feedback')}"></header>
+<main class="page">
+    <div class="container" style="max-width: 760px;">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head"><h1 th:text="#{feedback.title}">Feedback</h1></div>
+        <form class="panel" method="post" th:action="@{/seller/feedback}">
+            <div class="mb-3">
+                <label class="form-label" for="subject" th:text="#{feedback.subject}">Subject</label>
+                <input class="form-control" id="subject" name="subject" maxlength="150" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="message" th:text="#{feedback.message}">Your message</label>
+                <textarea class="form-control" id="message" name="message" rows="4" maxlength="1000" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="rating" th:text="#{feedback.rating}">Rating</label>
+                <select class="form-select" id="rating" name="rating" style="max-width: 160px;">
+                    <option value="">-</option>
+                    <option th:each="i : ${#numbers.sequence(5, 1, -1)}" th:value="${i}" th:text="${i} + ' / 5'"></option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit" th:text="#{feedback.submit}">Send feedback</button>
+        </form>
+
+        <div class="panel" th:if="${!#lists.isEmpty(items)}">
+            <h2 class="h5" th:text="#{feedback.mine}">Your earlier feedback</h2>
+            <div class="alert-item" th:each="f : ${items}">
+                <strong th:text="${f.subject}">Subject</strong>
+                <span class="pill pill-INFO ms-2" th:if="${f.resolved}" th:text="#{common.resolved}">Resolved</span>
+                <div th:text="${f.message}">Message</div>
+                <div class="when" th:text="${#temporals.format(f.createdAt, 'dd MMM yyyy, HH:mm')}">date</div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

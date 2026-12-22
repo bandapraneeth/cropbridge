@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.venues})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('venues')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head">
+            <h1 th:text="#{venues.title}">Market venues</h1>
+            <p><span th:text="#{venues.sub}">Markets where buyers trade.</span>
+                <span th:if="${homeDistrict != null}"><span th:text="#{venues.from}">Distances from</span> <strong th:text="${homeDistrict}">Karimnagar</strong>.</span></p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-4" th:each="v : ${venues}">
+                <div class="venue-card">
+                    <h3 th:text="${v.market.name}">Market</h3>
+                    <div class="muted"><span th:text="${v.market.district}">District</span>
+                        <span th:if="${v.distanceKm != null}"> - <span th:text="${@fmt.num(v.distanceKm, 0)}">20</span> <span th:text="#{common.km}">km</span></span></div>
+                    <div class="muted small" th:if="${v.market.address != null}" th:text="${v.market.address}">Address</div>
+                    <div><strong th:text="${v.buyerCount}">0</strong> <span th:text="#{venues.buyers}">buyers</span>
+                        - <span th:text="#{venues.fee}">Market fee</span> <span th:text="${v.market.marketFeePercent} + '%'">1%</span></div>
+                    <div class="spacer"></div>
+                    <a class="btn btn-primary mt-2" th:href="@{/seller/venues/{id}(id=${v.market.id})}" th:text="#{venues.open}">See rates and buyers</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

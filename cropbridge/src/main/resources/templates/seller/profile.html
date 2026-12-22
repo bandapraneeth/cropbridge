@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.profile})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('profile')}"></header>
+<main class="page">
+    <div class="container" style="max-width: 560px;">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head"><h1 th:text="#{profile.title}">Your profile</h1></div>
+        <form class="panel" th:action="@{/seller/profile}" th:object="${form}" method="post" novalidate>
+            <div class="mb-3">
+                <label class="form-label" th:text="#{profile.email}">Email</label>
+                <input class="form-control" th:value="${currentUser.email}" disabled>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="fullName" th:text="#{register.fullName}">Full name</label>
+                <input class="form-control" id="fullName" th:field="*{fullName}">
+                <div class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="phone" th:text="#{register.phone}">Mobile number</label>
+                <input class="form-control" id="phone" th:field="*{phone}" inputmode="numeric" maxlength="10">
+                <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="district" th:text="#{register.district}">Your district</label>
+                <select class="form-select" id="district" th:field="*{district}">
+                    <option th:each="d : ${districts}" th:value="${d}" th:text="${d}"></option>
+                </select>
+                <div class="field-error" th:if="${#fields.hasErrors('district')}" th:errors="*{district}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="preferredLanguage" th:text="#{register.language}">Preferred language</label>
+                <select class="form-select" id="preferredLanguage" th:field="*{preferredLanguage}">
+                    <option value="en">English</option>
+                    <option value="te">తెలుగు</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit" th:text="#{common.save}">Save</button>
+        </form>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.notifications})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('notifications')}"></header>
+<main class="page">
+    <div class="container" style="max-width: 760px;">
+        <div class="page-head"><h1 th:text="#{notifications.title}">Alerts and notifications</h1></div>
+        <div class="panel">
+            <p class="muted mb-0" th:if="${#lists.isEmpty(notifications)}" th:text="#{notifications.empty}">No alerts.</p>
+            <div class="alert-item" th:each="n : ${notifications}">
+                <span class="pill" th:classappend="'pill-' + ${n.type}" th:text="${n.type}">INFO</span><strong th:text="${n.title}">Title</strong>
+                <div th:text="${n.message}">Message</div>
+                <div class="when" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, HH:mm')}">date</div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

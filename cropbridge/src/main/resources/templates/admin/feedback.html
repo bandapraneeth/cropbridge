@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Feedback')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin-feedback')}"></header>
+<main class="page">
+    <div class="container" style="max-width: 860px;">
+        <div class="page-head"><h1>Seller and buyer feedback</h1></div>
+        <div class="panel">
+            <p class="muted mb-0" th:if="${#lists.isEmpty(items)}">No feedback yet.</p>
+            <div class="alert-item" th:each="f : ${items}">
+                <div class="d-flex justify-content-between gap-3 flex-wrap">
+                    <div>
+                        <strong th:text="${f.subject}">Subject</strong>
+                        <span class="pill ms-2" th:classappend="${f.resolved} ? 'pill-INFO' : 'pill-PRICE'" th:text="${f.resolved} ? 'Resolved' : 'Open'">Open</span>
+                        <span class="muted" th:if="${f.rating != null}" th:text="'Rating ' + ${f.rating} + '/5'">Rating</span>
+                    </div>
+                    <form method="post" th:action="@{/admin/feedback/{id}/toggle(id=${f.id})}">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="${f.resolved} ? 'Reopen' : 'Mark resolved'">Mark resolved</button>
+                    </form>
+                </div>
+                <div th:text="${f.message}">Message</div>
+                <div class="when" th:text="${f.user.fullName} + ' (' + ${f.user.email} + '), ' + ${#temporals.format(f.createdAt, 'dd MMM yyyy, HH:mm')}">who and when</div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

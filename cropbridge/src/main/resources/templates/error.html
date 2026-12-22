@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Something went wrong')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('error')}"></header>
+<main class="page">
+    <div class="container" style="max-width: 640px;">
+        <h1 th:text="${status == 403} ? 'You do not have access to this page' : (${status == 404} ? 'Page not found' : 'Something went wrong')">Something went wrong</h1>
+        <p class="muted">Status <span th:text="${status}">500</span>. Go back and try again, or return to the home page.</p>
+        <a class="btn btn-primary" th:href="@{/}">Home</a>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

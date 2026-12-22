@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Send alert')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin-notifications')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head"><h1>Notifications and alerts</h1><p>Messages sent here appear on every seller's and buyer's alerts page and alerts page.</p></div>
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <form class="panel" method="post" th:action="@{/admin/notifications}">
+                    <div class="mb-3">
+                        <label class="form-label" for="type">Type</label>
+                        <select class="form-select" id="type" name="type">
+                            <option value="INFO">Information</option>
+                            <option value="PRICE">Price update</option>
+                            <option value="ALERT">Alert</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="title">Title</label>
+                        <input class="form-control" id="title" name="title" maxlength="150" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="message">Message</label>
+                        <textarea class="form-control" id="message" name="message" rows="4" maxlength="500" required></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Send to everyone</button>
+                </form>
+            </div>
+            <div class="col-lg-7">
+                <div class="panel">
+                    <h2 class="h5">Recently sent</h2>
+                    <div class="alert-item" th:each="n : ${items}">
+                        <span class="pill" th:classappend="'pill-' + ${n.type}" th:text="${n.type}">INFO</span><strong th:text="${n.title}">Title</strong>
+                        <div th:text="${n.message}">Message</div>
+                        <div class="when" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy, HH:mm')}">date</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

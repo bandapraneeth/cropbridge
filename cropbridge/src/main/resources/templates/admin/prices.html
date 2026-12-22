@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Update prices')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin-prices')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head"><h1>Update prices</h1>
+            <p>Add today's mandi price. Saving again for the same market, crop and date replaces the earlier entry. A move of 5% or more alerts sellers and buyers.</p></div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <form class="panel" th:action="@{/admin/prices}" th:object="${form}" method="post" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label" for="marketId">Market</label>
+                        <select class="form-select" id="marketId" th:field="*{marketId}">
+                            <option value="">Choose a market</option>
+                            <option th:each="m : ${markets}" th:value="${m.id}" th:text="${m.name}"></option>
+                        </select>
+                        <div class="field-error" th:if="${#fields.hasErrors('marketId')}" th:errors="*{marketId}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="cropId">Crop</label>
+                        <select class="form-select" id="cropId" th:field="*{cropId}">
+                            <option value="">Choose a crop</option>
+                            <option th:each="c : ${crops}" th:value="${c.id}" th:text="${c.name}"></option>
+                        </select>
+                        <div class="field-error" th:if="${#fields.hasErrors('cropId')}" th:errors="*{cropId}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="pricePerQuintal">Price per quintal (Rs)</label>
+                        <input class="form-control" id="pricePerQuintal" type="number" step="1" min="1" th:field="*{pricePerQuintal}">
+                        <div class="field-error" th:if="${#fields.hasErrors('pricePerQuintal')}" th:errors="*{pricePerQuintal}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="demandLevel">Demand</label>
+                        <select class="form-select" id="demandLevel" th:field="*{demandLevel}">
+                            <option th:each="d : ${demandLevels}" th:value="${d}" th:text="${d.label}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="priceDate">Date</label>
+                        <input class="form-control" id="priceDate" type="date" th:field="*{priceDate}">
+                        <div class="field-error" th:if="${#fields.hasErrors('priceDate')}" th:errors="*{priceDate}"></div>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Save price</button>
+                </form>
+            </div>
+            <div class="col-lg-8">
+                <div class="panel">
+                    <div class="panel-title"><h2 class="h5">Latest 30 entries</h2></div>
+                    <div class="table-wrap">
+                        <table class="cb-table">
+                            <thead><tr><th>Date</th><th>Crop</th><th>Market</th><th class="num">Price</th><th>Demand</th></tr></thead>
+                            <tbody>
+                            <tr th:each="p : ${recent}">
+                                <td th:text="${#temporals.format(p.priceDate, 'dd MMM yyyy')}">date</td>
+                                <td th:text="${p.crop.name}">Crop</td>
+                                <td th:text="${p.market.name}">Market</td>
+                                <td class="num" th:text="${@fmt.inr(p.pricePerQuintal)}">0</td>
+                                <td><span class="badge-demand" th:classappend="'d-' + ${p.demandLevel.name()}" th:text="${p.demandLevel.label}">High</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{offline.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('offline')}"></header>
+<main class="page">
+    <div class="container" style="max-width: 640px;">
+        <h1 th:text="#{offline.title}">You are offline</h1>
+        <p class="muted" th:text="#{offline.text}">This page was not saved.</p>
+        <a class="btn btn-primary" href="javascript:location.reload()" th:text="#{offline.retry}">Try again</a>
+        <div class="panel mt-4" id="recentSearches">
+            <h2 class="h5" th:text="#{compare.recent}">Recent searches</h2>
+            <p class="muted empty mb-0" th:text="#{compare.recent.empty}">Your last searches appear here.</p>
+            <ul class="recent-list"></ul>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

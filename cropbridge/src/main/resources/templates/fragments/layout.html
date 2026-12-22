@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1f5c3a">
+    <title th:text="${title} + ' | CropBridge'">CropBridge</title>
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/icon.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Hind+Guntur:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:fragment="navbar(active)">
+    <nav class="navbar navbar-expand-lg cb-nav" data-bs-theme="dark">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><span class="cb-mark" aria-hidden="true"></span>CropBridge</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                    aria-controls="mainNav" aria-expanded="false" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <th:block sec:authorize="hasRole('SELLER')">
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'dashboard'} ? 'active'" th:href="@{/seller/dashboard}" th:text="#{nav.dashboard}">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'prices'} ? 'active'" th:href="@{/seller/prices}" th:text="#{nav.prices}">Prices</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'compare'} ? 'active'" th:href="@{/seller/compare}" th:text="#{nav.compare}">Compare</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'venues'} ? 'active'" th:href="@{/seller/venues}" th:text="#{nav.venues}">Venues</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'trends'} ? 'active'" th:href="@{/seller/trends}" th:text="#{nav.trends}">Trends</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'history'} ? 'active'" th:href="@{/seller/sales}" th:text="#{nav.history}">My sales</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'notifications'} ? 'active'" th:href="@{/seller/notifications}" th:text="#{nav.notifications}">Alerts</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'help'} ? 'active'" th:href="@{/seller/help}" th:text="#{nav.help}">Help</a></li>
+                    </th:block>
+                    <th:block sec:authorize="hasRole('BUYER')">
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'b-dashboard'} ? 'active'" th:href="@{/buyer/dashboard}" th:text="#{nav.dashboard}">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'b-requests'} ? 'active'" th:href="@{/buyer/requests}"><span th:text="#{nav.requests}">Requests</span>
+                            <span class="badge text-bg-warning" th:if="${pendingRequests != null and pendingRequests > 0}" th:text="${pendingRequests}">1</span></a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'b-offers'} ? 'active'" th:href="@{/buyer/offers}" th:text="#{nav.offers}">My rates</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'prices'} ? 'active'" th:href="@{/buyer/prices}" th:text="#{nav.prices}">Prices</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'notifications'} ? 'active'" th:href="@{/buyer/notifications}" th:text="#{nav.notifications}">Alerts</a></li>
+                    </th:block>
+                    <th:block sec:authorize="hasRole('ADMIN')">
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'admin-dashboard'} ? 'active'" th:href="@{/admin/dashboard}">Reports</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'admin-markets'} ? 'active'" th:href="@{/admin/markets}">Markets</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'admin-crops'} ? 'active'" th:href="@{/admin/crops}">Crops</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'admin-prices'} ? 'active'" th:href="@{/admin/prices}">Prices</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'admin-demand'} ? 'active'" th:href="@{/admin/demand}">Demand</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'admin-users'} ? 'active'" th:href="@{/admin/users}">Users</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'admin-notifications'} ? 'active'" th:href="@{/admin/notifications}">Alerts</a></li>
+                        <li class="nav-item"><a class="nav-link" th:classappend="${active == 'admin-feedback'} ? 'active'" th:href="@{/admin/feedback}">Feedback</a></li>
+                    </th:block>
+                </ul>
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <span class="lang-switch" aria-label="Language">
+                        <a href="?lang=en" th:classappend="${#locale.language != 'te'} ? 'on'">EN</a><a href="?lang=te" th:classappend="${#locale.language == 'te'} ? 'on'">తెలుగు</a>
+                    </span>
+                    <th:block sec:authorize="isAuthenticated()">
+                        <a class="nav-link p-0" sec:authorize="hasRole('SELLER')" th:href="@{/seller/profile}" th:text="${currentUser != null ? currentUser.fullName : #authentication.name}">Profile</a>
+                        <a class="nav-link p-0" sec:authorize="hasRole('BUYER')" th:href="@{/buyer/profile}" th:text="${currentUser != null ? currentUser.displayName : #authentication.name}">Profile</a>
+                        <span class="text-light" sec:authorize="hasRole('ADMIN')" th:text="${currentUser != null ? currentUser.fullName : 'Admin'}">Admin</span>
+                        <form th:action="@{/logout}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-sm btn-outline-light" th:text="#{nav.logout}">Log out</button>
+                        </form>
+                    </th:block>
+                    <th:block sec:authorize="!isAuthenticated()">
+                        <a class="btn btn-sm btn-outline-light" th:href="@{/login}" th:text="#{nav.login}">Log in</a>
+                        <a class="btn btn-sm btn-harvest" th:href="@{/register}" th:text="#{nav.register}">Register</a>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div class="cb-offline" id="offlineBanner" hidden role="status" th:text="#{nav.offline}">You are offline.</div>
+</header>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container d-flex justify-content-between flex-wrap gap-2">
+        <span>CropBridge: <span th:text="#{app.tagline}">Smart Harvest Selling Assistant</span></span>
+        <span>Prices are indicative. Confirm with the buyer before you load.</span>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+<!-- Flash messages: farmer pages send message keys (flash / flashError), admin pages send plain text (flashText / flashErrorText) -->
+<div th:fragment="flash">
+    <div class="flash" th:if="${flash != null}" role="status" th:text="#{${flash}}">Saved</div>
+    <div class="flash" th:if="${flashText != null}" role="status" th:text="${flashText}">Saved</div>
+    <div class="flash error" th:if="${flashError != null}" role="alert" th:text="#{${flashError}}">Error</div>
+    <div class="flash error" th:if="${flashErrorText != null}" role="alert" th:text="${flashErrorText}">Error</div>
+</div>
+
+</body>
+</html>

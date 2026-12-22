@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Demand information')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin-demand')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head"><h1>Demand information</h1>
+            <p>How busy each market is for each crop. Sellers see this next to the price, and it breaks ties between markets with close profits.</p></div>
+        <div class="panel">
+            <div class="table-wrap">
+                <table class="cb-table">
+                    <thead><tr><th>Crop</th><th>Market</th><th class="num">Price</th><th>Date</th><th>Demand</th></tr></thead>
+                    <tbody>
+                    <tr th:each="p : ${prices}">
+                        <td th:text="${p.crop.name}">Crop</td>
+                        <td th:text="${p.market.name}">Market</td>
+                        <td class="num" th:text="${@fmt.inr(p.pricePerQuintal)}">0</td>
+                        <td th:text="${#temporals.format(p.priceDate, 'dd MMM')}">date</td>
+                        <td>
+                            <form class="d-flex gap-2" method="post" th:action="@{/admin/demand/{id}(id=${p.id})}">
+                                <select class="form-select form-select-sm" name="level" aria-label="Demand level" style="width: 120px;">
+                                    <option th:each="d : ${demandLevels}" th:value="${d}" th:text="${d.label}" th:selected="${d == p.demandLevel}"></option>
+                                </select>
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

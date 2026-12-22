@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.offers})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('b-offers')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head">
+            <h1 th:text="#{offers.title}">My buying rates</h1>
+            <p th:text="#{offers.sub}">Sellers at your market see these rates and choose a buyer. Save a crop again to change its rate.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <form class="panel" method="post" th:action="@{/buyer/offers}">
+                    <h2 class="h5 mb-3" th:text="#{offers.add}">Set a rate</h2>
+                    <div class="mb-3">
+                        <label class="form-label" for="cropId" th:text="#{common.crop}">Crop</label>
+                        <select class="form-select" id="cropId" name="cropId" required>
+                            <option th:each="c : ${crops}" th:value="${c.id}"
+                                    th:text="${c.localized(#locale.language)} + (${mandi.get(c.id) != null} ? ' (' + ${@fmt.inr(mandi.get(c.id))} + ')' : '')"></option>
+                        </select>
+                        <div class="muted small mt-1" th:text="#{offers.hint}">The amount in brackets is today's market rate at your market.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="pricePerQuintal" th:text="#{offers.price}">Your price per quintal (Rs)</label>
+                        <input class="form-control" type="number" id="pricePerQuintal" name="pricePerQuintal" min="1" step="1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="maxQuantity" th:text="#{offers.max}">Most you can take (quintals, optional)</label>
+                        <input class="form-control" type="number" id="maxQuantity" name="maxQuantity" min="0.5" step="0.5">
+                    </div>
+                    <button class="btn btn-primary" type="submit" th:text="#{common.save}">Save</button>
+                </form>
+            </div>
+            <div class="col-lg-8">
+                <div class="panel">
+                    <p class="muted mb-0" th:if="${#lists.isEmpty(offers)}" th:text="#{offers.empty}">No rates yet.</p>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(offers)}">
+                        <table class="cb-table">
+                            <thead><tr><th th:text="#{common.crop}">Crop</th><th class="num" th:text="#{offers.yourRate}">Your rate</th><th class="num" th:text="#{offers.marketRate}">Market rate</th><th class="num" th:text="#{offers.limit}">Can take</th><th th:text="#{common.status}">Status</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="o : ${offers}">
+                                <td th:text="${o.crop.localized(#locale.language)}">Crop</td>
+                                <td class="num"><strong th:text="${@fmt.inr(o.pricePerQuintal)}">0</strong></td>
+                                <td class="num" th:text="${mandi.get(o.crop.id) != null} ? ${@fmt.inr(mandi.get(o.crop.id))} : '-'">0</td>
+                                <td class="num" th:text="${o.maxQuantityQuintals != null} ? ${@fmt.num(o.maxQuantityQuintals, 1)} + ' q' : '-'">-</td>
+                                <td><span class="pill" th:classappend="${o.active} ? 'pill-ACCEPTED' : 'pill-REJECTED'" th:text="${o.active} ? #{offers.on} : #{offers.off}">On</span></td>
+                                <td class="text-end text-nowrap">
+                                    <form class="d-inline" method="post" th:action="@{/buyer/offers/{id}/toggle(id=${o.id})}">
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="${o.active} ? #{offers.pause} : #{offers.resume}">Pause</button></form>
+                                    <form class="d-inline" method="post" th:action="@{/buyer/offers/{id}/delete(id=${o.id})}">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" th:text="#{offers.remove}">Remove</button></form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

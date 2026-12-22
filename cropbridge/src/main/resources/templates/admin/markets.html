@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Markets')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin-markets')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <div><h1 class="mb-1">Markets</h1><p>Market venues where sellers meet buyers. Switch a market off to hide it without losing its price history.</p></div>
+            <a class="btn btn-primary" th:href="@{/admin/markets/new}">Add market</a>
+        </div>
+        <div class="panel">
+            <div class="table-wrap">
+                <table class="cb-table">
+                    <thead><tr><th>Name</th><th>District</th><th class="num">Latitude</th><th class="num">Longitude</th><th class="num">Fee %</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="m : ${markets}">
+                        <td th:text="${m.name}">Market</td>
+                        <td th:text="${m.district}">District</td>
+                        <td class="num" th:text="${m.latitude}">0</td>
+                        <td class="num" th:text="${m.longitude}">0</td>
+                        <td class="num" th:text="${m.marketFeePercent}">1.0</td>
+                        <td><span class="pill" th:classappend="${m.active} ? 'pill-INFO' : 'pill-ALERT'" th:text="${m.active} ? 'Active' : 'Hidden'">Active</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/markets/{id}/edit(id=${m.id})}">Edit</a>
+                            <form class="d-inline" method="post" th:action="@{/admin/markets/{id}/toggle(id=${m.id})}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="${m.active} ? 'Hide' : 'Show'">Hide</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

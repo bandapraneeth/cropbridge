@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.compare})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('compare')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <h1 th:text="#{compare.title}">Compare net profit across markets</h1>
+            <p th:text="#{compare.sub}">Enter what you plan to sell.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- ================= form ================= -->
+            <div class="col-lg-4">
+                <form class="panel" method="get" th:action="@{/seller/compare}" th:object="${req}">
+                    <div class="flash error" th:if="${formError != null}" role="alert" th:text="#{${formError}}">Error</div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="cropId" th:text="#{common.crop}">Crop</label>
+                        <select class="form-select" id="cropId" th:field="*{cropId}" required>
+                            <option th:each="c : ${crops}" th:value="${c.id}" th:text="${c.localized(#locale.language)}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="quantity" th:text="#{common.quantity}">Quantity</label>
+                        <input class="form-control" type="number" id="quantity" th:field="*{quantity}" min="0.5" max="5000" step="0.5" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="vehicle" th:text="#{common.vehicle}">Vehicle</label>
+                        <select class="form-select" id="vehicle" th:field="*{vehicle}">
+                            <option th:each="v : ${vehicles}" th:value="${v}"
+                                    th:text="${v.label} + ' (' + ${@fmt.num(v.capacityQuintals, 0)} + ' q)'"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="district" th:text="#{compare.location}">Starting from</label>
+                        <select class="form-select" id="district" th:field="*{district}" th:disabled="${req.latitude != null}">
+                            <option th:each="d : ${districts}" th:value="${d}" th:text="${d}"></option>
+                        </select>
+                        <input type="hidden" th:field="*{latitude}">
+                        <input type="hidden" th:field="*{longitude}">
+                        <button type="button" id="useGps" class="btn btn-sm btn-outline-primary mt-2"
+                                th:data-ok="#{compare.gpsSet}" th:data-fail="#{compare.gpsFail}" th:text="#{compare.useGps}">Use my current location</button>
+                        <div class="muted mt-1" id="gpsStatus" role="status" th:text="${req.latitude != null} ? #{compare.gpsSet} : ''"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="maxDistance" th:text="#{compare.maxDistance}">Search within (km)</label>
+                        <input class="form-control" type="number" id="maxDistance" th:field="*{maxDistance}" min="10" max="1000" step="10">
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit" th:text="#{compare.submit}">Compare markets</button>
+                </form>
+            </div>
+
+            <!-- ================= results ================= -->
+            <div class="col-lg-8">
+                <th:block th:if="${result != null}">
+                    <div id="resultMeta" hidden
+                         th:data-label="${result.crop.localized(#locale.language) + ' - ' + @fmt.num(result.quantity, 1) + ' q'}"></div>
+
+                    <div class="panel-title">
+                        <h2 th:text="#{result.title}">Net profit by market</h2>
+                    </div>
+                    <p class="muted" th:with="origin=${usesGps ? #messages.msg('result.gps') : originDistrict}"
+                       th:text="#{result.for(${@fmt.num(result.quantity, 1)}, ${result.crop.localized(#locale.language)}, ${origin})}">10 quintals of Cotton</p>
+
+                    <div class="panel" th:if="${result.empty}">
+                        <p class="mb-0" th:text="#{result.noMarkets}">No markets.</p>
+                    </div>
+
+                    <th:block th:if="${!result.empty}">
+                        <div class="insight" th:if="${result.highestPriceNotBest and result.advantageOverHighestPrice.signum() > 0}"
+                             th:text="#{result.insight(${result.highestPriceMarket.market.name}, ${@fmt.inr(result.advantageOverHighestPrice)}, ${result.best.market.name})}">Insight</div>
+
+                        <ol class="ladder">
+                            <li class="ladder-head" aria-hidden="true">
+                                <span th:text="#{common.market}">Market</span>
+                                <span th:text="#{result.price}">Mandi price</span>
+                                <span th:text="#{result.lost}">Lost to transport and charges</span>
+                                <span class="text-end" th:text="#{result.keep}">You keep</span>
+                            </li>
+
+                            <li class="ladder-row" th:each="c : ${result.comparisons}" th:classappend="${c.recommended} ? 'best'">
+                                <div class="mcol">
+                                    <div>
+                                        <span class="tag-best" th:if="${c.recommended}" th:text="#{result.best}">Best for you</span>
+                                        <span class="tag-high" th:if="${c.highestPrice}" th:text="#{result.highest}">Highest price</span>
+                                    </div>
+                                    <div class="mname" th:text="${c.market.name}">Market</div>
+                                    <div class="meta d-flex flex-wrap column-gap-3">
+                                        <span><span th:text="${@fmt.num(c.distanceKm, 1)}">20</span> <span th:text="#{common.km}">km</span></span>
+                                        <span class="badge-demand" th:classappend="'d-' + ${c.demand.name()}"
+                                              th:text="#{common.demand} + ': ' + #{${'demand.' + c.demand.name()}}">Demand: High</span>
+                                    </div>
+                                </div>
+                                <div class="price">
+                                    <div th:text="${@fmt.inr(c.pricePerQuintal)}">0</div>
+                                    <div class="meta" th:classappend="'t-' + ${c.trend}"
+                                         th:text="#{${'trend.' + c.trend}} + ${c.trendPercent != 0 ? ' ' + @fmt.num(c.trendPercent, 1) + '%' : ''}">Steady</div>
+                                </div>
+                                <div class="barcol">
+                                    <div class="lossbar" role="img"
+                                         th:aria-label="#{result.transport} + ' ' + ${@fmt.inr(c.transportCost)} + ', ' + #{result.fees} + ' ' + ${@fmt.inr(c.otherCharges)}">
+                                        <span class="t" th:style="'width:' + ${c.barTransportPct} + '%'"></span>
+                                        <span class="f" th:style="'width:' + ${c.barFeesPct} + '%'"></span>
+                                    </div>
+                                    <div class="loss-text">
+                                        <span th:text="#{result.transport} + ' ' + ${@fmt.inr(c.transportCost)}">Transport</span>
+                                        <span th:text="${@fmt.inr(c.otherCharges)}">Fees</span>
+                                    </div>
+                                </div>
+                                <div class="keep">
+                                    <div class="amt" th:text="${@fmt.inr(c.netProfit)}">0</div>
+                                    <div class="sub" th:text="${@fmt.inr(c.netPerQuintal)} + ' ' + #{result.perQuintal}">per quintal</div>
+                                    <div class="sub" th:if="${c.behindBest.signum() > 0}" th:text="#{result.behind(${@fmt.inr(c.behindBest)})}">less</div>
+                                </div>
+
+                                <details>
+                                    <summary th:text="#{result.details}">Breakdown and buyers</summary>
+                                    <table class="breakdown">
+                                        <tr><td th:text="#{result.gross}">Sale value</td><td th:text="${@fmt.inr(c.grossRevenue)}">0</td></tr>
+                                        <tr><td><span th:text="#{result.transport}">Transport</span> (<span th:text="#{result.trips(${c.trips})}">1 trip</span>)</td><td th:text="'- ' + ${@fmt.inr(c.transportCost)}">0</td></tr>
+                                        <tr><td th:text="#{result.legend.fees}">Fee</td><td th:text="'- ' + ${@fmt.inr(c.otherCharges)}">0</td></tr>
+                                        <tr class="total"><td th:text="#{result.keep}">You keep</td><td th:text="${@fmt.inr(c.netProfit)}">0</td></tr>
+                                    </table>
+                                    <a class="btn btn-sm btn-harvest mt-2"
+                                       th:href="@{/seller/venues/{id}(id=${c.market.id}, cropId=${result.crop.id}, quantity=${result.quantity}, vehicle=${result.vehicle}, latitude=${result.originLatitude}, longitude=${result.originLongitude})}"
+                                       th:text="#{result.findBuyers}">Choose a buyer here</a>
+                                </details>
+                            </li>
+                        </ol>
+
+                        <div class="legend">
+                            <span><i style="background: var(--soil)"></i><span th:text="#{result.legend.transport}">Transport</span></span>
+                            <span><i style="background: #a9a38f"></i><span th:text="#{result.legend.fees}">Market fee and loading</span></span>
+                        </div>
+                        <p class="muted mt-2 mb-0" th:text="#{result.demandNote}">Demand breaks close calls.</p>
+                    </th:block>
+                </th:block>
+
+                <div class="panel" id="recentSearches" th:classappend="${result != null} ? 'mt-4'">
+                    <h2 class="h5" th:text="#{compare.recent}">Recent searches</h2>
+                    <p class="muted empty mb-0" th:text="#{compare.recent.empty}">Your last searches appear here.</p>
+                    <ul class="recent-list"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

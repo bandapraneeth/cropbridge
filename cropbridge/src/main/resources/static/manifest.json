@@ -1,0 +1,9 @@
+{
+  "name": "CropBridge - Smart Harvest Selling Assistant",
+  "short_name": "CropBridge",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7ea",
+  "theme_color": "#1f5c3a",
+  "icons": [{ "src": "/img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

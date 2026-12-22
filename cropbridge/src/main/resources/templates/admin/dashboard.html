@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports and analytics')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin-dashboard')}"></header>
+<main class="page">
+    <div class="container">
+        <div class="page-head"><h1>Reports and analytics</h1>
+            <p>Completed sales between sellers and buyers, and who is using CropBridge.</p></div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-6 col-lg-3"><div class="stat"><div class="num" th:text="${sellerCount} + ' / ' + ${buyerCount}">0</div><div class="lbl">Sellers / buyers</div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat"><div class="num" th:text="${marketCount}">0</div><div class="lbl">Active markets</div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat"><div class="num" th:text="${recordCount}">0</div><div class="lbl">Completed sales</div></div></div>
+            <div class="col-6 col-lg-3"><div class="stat"><div class="num" th:text="${@fmt.inr(totalNetProfit)}">0</div><div class="lbl">Net profit planned</div></div></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-title"><h2>Completed sales by crop</h2></div>
+                    <p class="muted" th:if="${#lists.isEmpty(cropLabels)}">No completed sales yet.</p>
+                    <div class="chart-box" th:if="${!#lists.isEmpty(cropLabels)}"><canvas id="cropChart"></canvas></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="panel">
+                    <div class="panel-title"><h2>Completed sales by market</h2></div>
+                    <p class="muted" th:if="${#lists.isEmpty(marketLabels)}">No completed sales yet.</p>
+                    <div class="chart-box" th:if="${!#lists.isEmpty(marketLabels)}"><canvas id="marketChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel mt-4">
+            <div class="panel-title"><h2>Latest sales</h2>
+                <span class="muted"><span th:text="${pendingFeedback}">0</span> feedback item(s) waiting, 
+                    - <a th:href="@{/admin/feedback}">open</a></span></div>
+            <p class="muted mb-0" th:if="${#lists.isEmpty(recentRecords)}">No sales yet.</p>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(recentRecords)}">
+                <table class="cb-table">
+                    <thead><tr><th>Date</th><th>Seller</th><th>Buyer</th><th>Crop</th><th>Market</th><th class="num">Quintals</th><th>Status</th><th class="num">Seller keeps</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${recentRecords}">
+                        <td th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy')}">date</td>
+                        <td th:text="${r.seller.fullName}">Seller</td>
+                        <td th:text="${r.buyer.displayName}">Buyer</td>
+                        <td th:text="${r.crop.name}">Crop</td>
+                        <td th:text="${r.market.name}">Market</td>
+                        <td class="num" th:text="${@fmt.num(r.quantityQuintals, 1)}">0</td>
+                        <td th:text="${r.status.label}">Status</td>
+                        <td class="num" th:text="${@fmt.inr(r.netProfit)}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    (function () {
+        if (typeof Chart === 'undefined') { return; }
+        function bar(id, labels, counts, profits) {
+            var el = document.getElementById(id);
+            if (!el) { return; }
+            new Chart(el, {
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { type: 'bar', label: 'Sales', data: counts, backgroundColor: '#1f5c3a', yAxisID: 'y' },
+                        { type: 'line', label: 'Net profit (Rs)', data: profits, borderColor: '#e3a008', backgroundColor: '#e3a008', yAxisID: 'y1', tension: .2 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Plans' } },
+                        y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Rs' } }
+                    }
+                }
+            });
+        }
+        bar('cropChart', /*[[${cropLabels}]]*/ [], /*[[${cropCounts}]]*/ [], /*[[${cropProfits}]]*/ []);
+        bar('marketChart', /*[[${marketLabels}]]*/ [], /*[[${marketCounts}]]*/ [], /*[[${marketProfits}]]*/ []);
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.prices})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('prices')}"></header>
+<main class="page">
+    <div class="container">
+        <div class="page-head"><h1 th:text="#{prices.title}">Today's market prices</h1></div>
+
+        <form class="d-flex gap-2 align-items-end mb-3 flex-wrap" method="get" th:action="@{${pricesAction}}">
+            <div>
+                <label class="form-label" for="cropId" th:text="#{prices.filter}">Show</label>
+                <select class="form-select" id="cropId" name="cropId">
+                    <option value="" th:text="#{common.all}">All crops</option>
+                    <option th:each="c : ${crops}" th:value="${c.id}" th:text="${c.localized(#locale.language)}"
+                            th:selected="${selectedCropId != null and selectedCropId == c.id}"></option>
+                </select>
+            </div>
+            <button class="btn btn-primary" type="submit" th:text="#{common.search}">Search</button>
+        </form>
+
+        <div class="panel">
+            <p class="muted mb-0" th:if="${#lists.isEmpty(prices)}" th:text="#{prices.empty}">No prices.</p>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(prices)}">
+                <table class="cb-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{common.crop}">Crop</th>
+                        <th th:text="#{common.market}">Market</th>
+                        <th th:text="#{common.district}">District</th>
+                        <th class="num" th:text="#{common.price}">Price</th>
+                        <th th:text="#{common.demand}">Demand</th>
+                        <th th:text="#{prices.updated}">Updated</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${prices}">
+                        <td th:text="${p.crop.localized(#locale.language)}">Cotton</td>
+                        <td th:text="${p.market.name}">Market</td>
+                        <td th:text="${p.market.district}">District</td>
+                        <td class="num" th:text="${@fmt.inr(p.pricePerQuintal)}">0</td>
+                        <td><span class="badge-demand" th:classappend="'d-' + ${p.demandLevel.name()}" th:text="#{${'demand.' + p.demandLevel.name()}}">High</span></td>
+                        <td th:text="${#temporals.format(p.priceDate, 'dd MMM yyyy')}">01 Jan 2026</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

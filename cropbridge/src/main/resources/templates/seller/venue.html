@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${market.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('venues')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <p class="mb-2"><a th:href="@{/seller/venues}" th:text="'< ' + #{nav.venues}">Venues</a></p>
+        <div class="page-head">
+            <h1 th:text="${market.name}">Market</h1>
+            <p><span th:text="${market.district}">District</span>
+                <span th:if="${market.address != null}" th:text="' - ' + ${market.address}"></span>
+                - <strong th:text="${buyerCount}">0</strong> <span th:text="#{venues.buyers}">buyers</span>
+                - <span th:text="#{venues.fee}">Market fee</span> <span th:text="${market.marketFeePercent} + '%'">1%</span></p>
+        </div>
+
+        <div class="row g-4">
+            <!-- ======== what do you want to sell ======== -->
+            <div class="col-lg-4">
+                <form class="panel" method="get" th:action="@{/seller/venues/{id}(id=${market.id})}" th:object="${req}">
+                    <h2 class="h5 mb-3" th:text="#{venue.sellHere}">Sell at this market</h2>
+                    <div class="flash error" th:if="${formError != null}" role="alert" th:text="#{${formError}}">Error</div>
+                    <div class="mb-3">
+                        <label class="form-label" for="cropId" th:text="#{common.crop}">Crop</label>
+                        <select class="form-select" id="cropId" th:field="*{cropId}" required>
+                            <option th:each="c : ${crops}" th:value="${c.id}" th:text="${c.localized(#locale.language)}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="quantity" th:text="#{common.quantity}">Quantity</label>
+                        <input class="form-control" type="number" id="quantity" th:field="*{quantity}" min="0.5" max="5000" step="0.5" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="vehicle" th:text="#{common.vehicle}">Vehicle</label>
+                        <select class="form-select" id="vehicle" th:field="*{vehicle}">
+                            <option th:each="v : ${vehicles}" th:value="${v}"
+                                    th:text="${v.label} + ' (' + ${@fmt.num(v.capacityQuintals, 0)} + ' q)'"></option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="district" th:text="#{compare.location}">Starting from</label>
+                        <select class="form-select" id="district" th:field="*{district}" th:disabled="${req.latitude != null}">
+                            <option th:each="d : ${districts}" th:value="${d}" th:text="${d}"></option>
+                        </select>
+                        <input type="hidden" th:field="*{latitude}">
+                        <input type="hidden" th:field="*{longitude}">
+                        <button type="button" id="useGps" class="btn btn-sm btn-outline-primary mt-2"
+                                th:data-ok="#{compare.gpsSet}" th:data-fail="#{compare.gpsFail}" th:text="#{compare.useGps}">Use my current location</button>
+                        <div class="muted mt-1" id="gpsStatus" role="status" th:text="${req.latitude != null} ? #{compare.gpsSet} : ''"></div>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit" th:text="#{venue.findBuyers}">Show buyers</button>
+                </form>
+
+                <div class="panel">
+                    <h2 class="h5" th:text="#{venue.rates}">Market rates here today</h2>
+                    <p class="muted mb-0" th:if="${#lists.isEmpty(mandiPrices)}" th:text="#{prices.empty}">No prices.</p>
+                    <table class="cb-table" th:if="${!#lists.isEmpty(mandiPrices)}">
+                        <tbody>
+                        <tr th:each="p : ${mandiPrices}">
+                            <td th:text="${p.crop.localized(#locale.language)}">Crop</td>
+                            <td class="num" th:text="${@fmt.inr(p.pricePerQuintal)}">0</td>
+                            <td><span class="badge-demand" th:classappend="'d-' + ${p.demandLevel.name()}" th:text="#{${'demand.' + p.demandLevel.name()}}">High</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ======== buyers ======== -->
+            <div class="col-lg-8">
+                <th:block th:if="${quotes != null}">
+                    <h2 class="h4" th:text="#{venue.buyersFor(${selectedCrop.localized(#locale.language)}, ${@fmt.num(req.quantity, 1)})}">Buyers for Cotton</h2>
+                    <p class="muted" th:text="#{venue.pickOne}">Choose one buyer. The sale request goes to them to accept.</p>
+
+                    <div class="panel" th:if="${#lists.isEmpty(quotes)}">
+                        <p class="mb-0" th:text="#{venue.noBuyers}">No buyer here buys this crop right now.</p>
+                    </div>
+
+                    <div class="buyer-row" th:each="q : ${quotes}" th:classappend="${q.best} ? 'best' : (${q.overLimit} ? 'disabled' : '')">
+                        <div>
+                            <span class="tag-best" th:if="${q.best}" th:text="#{result.best}">Best for you</span>
+                            <div class="bname" th:text="${q.offer.buyer.displayName}">Buyer</div>
+                            <div class="muted small" th:text="${q.offer.buyer.fullName} + ' - ' + ${q.offer.buyer.phone}">Name - phone</div>
+                            <div class="muted small" th:if="${q.offer.maxQuantityQuintals != null}"
+                                 th:text="#{venue.takes(${@fmt.num(q.offer.maxQuantityQuintals, 1)})}">Takes up to 100 q</div>
+                        </div>
+                        <div>
+                            <div class="fw-semibold" th:text="${@fmt.inr(q.offer.pricePerQuintal)} + ' / q'">0</div>
+                            <div class="small" th:if="${q.aboveMandi != null}"
+                                 th:classappend="${q.aboveMandi.signum() >= 0} ? 't-RISING' : 't-FALLING'"
+                                 th:text="${(q.aboveMandi.signum() >= 0 ? '+' : '') + @fmt.inr(q.aboveMandi)} + ' ' + #{venue.vsMandi}">+Rs 40 vs market rate</div>
+                        </div>
+                        <div>
+                            <div class="amt" th:text="${@fmt.inr(q.netProfit)}">0</div>
+                            <div class="muted small" th:text="#{result.keep} + ' (' + #{result.transport} + ' ' + ${@fmt.inr(q.transportCost)} + ', ' + #{result.legend.fees} + ' ' + ${@fmt.inr(q.otherCharges)} + ')'">You keep</div>
+                        </div>
+                        <div>
+                            <form method="post" th:action="@{/seller/sales}" th:if="${!q.overLimit}">
+                                <input type="hidden" name="offerId" th:value="${q.offer.id}">
+                                <input type="hidden" name="quantity" th:value="${req.quantity}">
+                                <input type="hidden" name="vehicle" th:value="${req.vehicle}">
+                                <input type="hidden" name="originLat" th:value="${originLat}">
+                                <input type="hidden" name="originLon" th:value="${originLon}">
+                                <button class="btn btn-harvest" type="submit" th:text="#{venue.sellTo}">Sell to this buyer</button>
+                            </form>
+                            <span class="muted small" th:if="${q.overLimit}" th:text="#{venue.overLimit}">Quantity too large</span>
+                        </div>
+                    </div>
+                </th:block>
+
+                <th:block th:if="${quotes == null}">
+                    <h2 class="h4" th:text="#{venue.buyersHere}">Buyers and what they pay</h2>
+                    <p class="muted" th:text="#{venue.chooseFirst}">Enter a crop and quantity to see what you would keep from each buyer.</p>
+                    <div class="panel">
+                        <p class="muted mb-0" th:if="${#lists.isEmpty(offers)}" th:text="#{venue.noBuyers}">No buyers.</p>
+                        <div class="table-wrap" th:if="${!#lists.isEmpty(offers)}">
+                            <table class="cb-table">
+                                <thead><tr><th th:text="#{common.crop}">Crop</th><th th:text="#{sale.buyer}">Buyer</th><th class="num" th:text="#{common.price}">Price</th></tr></thead>
+                                <tbody>
+                                <tr th:each="o : ${offers}">
+                                    <td th:text="${o.crop.localized(#locale.language)}">Crop</td>
+                                    <td th:text="${o.buyer.displayName}">Buyer</td>
+                                    <td class="num" th:text="${@fmt.inr(o.pricePerQuintal)}">0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

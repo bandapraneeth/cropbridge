@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(#{nav.history})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('history')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head d-flex justify-content-between align-items-end flex-wrap gap-3">
+            <div><h1 class="mb-1" th:text="#{history.title}">My sales</h1>
+                <p th:text="#{sales.sub}">Each request goes to the buyer, who accepts or rejects it.</p></div>
+            <div class="stat"><div class="num" th:text="${@fmt.inr(totalProfit)}">0</div><div class="lbl" th:text="#{history.total}">Total net profit</div></div>
+        </div>
+        <div class="panel">
+            <p class="muted mb-0" th:if="${#lists.isEmpty(sales)}" th:text="#{history.empty}">No sales yet.</p>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(sales)}">
+                <table class="cb-table">
+                    <thead>
+                    <tr>
+                        <th th:text="#{common.date}">Date</th>
+                        <th th:text="#{common.crop}">Crop</th>
+                        <th th:text="#{sale.buyer}">Buyer</th>
+                        <th th:text="#{common.market}">Market</th>
+                        <th class="num" th:text="#{common.quantity}">Quantity</th>
+                        <th class="num" th:text="#{common.price}">Price</th>
+                        <th class="num" th:text="#{result.gross}">Sale value</th>
+                        <th class="num" th:text="#{result.keep}">You keep</th>
+                        <th th:text="#{common.status}">Status</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${sales}">
+                        <td th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy, HH:mm')}">date</td>
+                        <td th:text="${s.crop.localized(#locale.language)}">Cotton</td>
+                        <td><span th:text="${s.buyer.displayName}">Buyer</span>
+                            <div class="muted small" th:if="${s.status.name() == 'ACCEPTED'}" th:text="${s.buyer.phone}">phone</div></td>
+                        <td th:text="${s.market.name}">Market</td>
+                        <td class="num" th:text="${@fmt.num(s.quantityQuintals, 1)}">10</td>
+                        <td class="num" th:text="${@fmt.inr(s.pricePerQuintal)}">0</td>
+                        <td class="num" th:text="${@fmt.inr(s.grossRevenue)}">0</td>
+                        <td class="num"><strong th:text="${@fmt.inr(s.netProfit)}">0</strong></td>
+                        <td><span class="pill" th:classappend="'pill-' + ${s.status.name()}" th:text="#{${'status.' + s.status.name()}}">Status</span></td>
+                        <td class="text-end">
+                            <form method="post" th:if="${s.status.name() == 'PENDING'}" th:action="@{/seller/sales/{id}/cancel(id=${s.id})}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="#{sale.cancel}">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

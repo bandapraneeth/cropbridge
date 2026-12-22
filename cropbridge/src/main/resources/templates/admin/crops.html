@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Crops')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar('admin-crops')}"></header>
+<main class="page">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <div class="page-head"><h1>Crops</h1><p>Crops that can be priced and traded. Add a Telugu name so Telugu users see it in their language.</p></div>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <form class="panel" th:action="@{/admin/crops}" th:object="${crop}" method="post" novalidate>
+                    <h2 class="h5 mb-3">Add a crop</h2>
+                    <div class="mb-3">
+                        <label class="form-label" for="name">Name</label>
+                        <input class="form-control" id="name" th:field="*{name}">
+                        <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="teluguName">Telugu name</label>
+                        <input class="form-control" id="teluguName" th:field="*{teluguName}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="category">Category</label>
+                        <input class="form-control" id="category" th:field="*{category}" placeholder="Cereal, Pulse, Spice...">
+                    </div>
+                    <button class="btn btn-primary" type="submit">Add crop</button>
+                </form>
+            </div>
+            <div class="col-lg-8">
+                <div class="panel">
+                    <div class="table-wrap">
+                        <table class="cb-table">
+                            <thead><tr><th>Name</th><th>Telugu</th><th>Category</th><th>Status</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="c : ${crops}">
+                                <td th:text="${c.name}">Crop</td>
+                                <td th:text="${c.teluguName}">Telugu</td>
+                                <td th:text="${c.category}">Category</td>
+                                <td><span class="pill" th:classappend="${c.active} ? 'pill-INFO' : 'pill-ALERT'" th:text="${c.active} ? 'Active' : 'Hidden'">Active</span></td>
+                                <td class="text-end">
+                                    <form method="post" th:action="@{/admin/crops/{id}/toggle(id=${c.id})}">
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit" th:text="${c.active} ? 'Hide' : 'Show'">Hide</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
